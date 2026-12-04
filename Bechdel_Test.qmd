@@ -12,7 +12,6 @@ format:
 #| include: false
 library(tidyverse)
 library(plotly)
-
 ```
 
 ```{r}
@@ -21,9 +20,26 @@ bechdel <- read_csv("data/Bechdel_IMDB_Merge0524.csv") %>%
   mutate(pass = bechdelRating == 3,
          decade = floor(year / 10) * 10)
 
-actress <- read_tsv("data/character.metadata.tsv")
+characters <- read_tsv("data/character.metadata.tsv", col_names = FALSE) %>%
+  select(gender = X6, age = X10) %>%
+  filter(!is.na(gender), age >= 0, age <= 100)
 
+movies <- read_tsv("data/movie.metadata.tsv", col_names = FALSE,
+                   col_types = cols(.default = "c")) %>%
+  select(movie_id = X1, title = X3, release = X4) %>%
+  mutate(year = as.numeric(substr(release, 1, 4)))
+
+cast <- read_tsv("data/character.metadata.tsv", col_names = FALSE,
+                 col_types = cols(.default = "c")) %>%
+  select(movie_id = X1, gender = X6) %>%
+  filter(!is.na(gender)) %>%
+  inner_join(movies, by = "movie_id") %>%
+  inner_join(bechdel, by = c("title", "year"))
 ```
+
+# The Bechdel Test
+
+## Row
 
 ```{r}
 pass_decade <- bechdel %>%
@@ -53,20 +69,104 @@ p1 <- ggplot(pass_decade, aes(x = decade, y = pct_pass, text = label, group = 1)
 
 ggplotly(p1, tooltip = "text") %>%
   layout(margin = list(l = 80, b = 70),
-         hoverlabel = list(font = list(size = 11, color = "black"),
-                           bgcolor = "rgba(255, 255, 255, 0.8)"))
+         hoverlabel = list(font = list(size = 14.5, color = "black"),
+                           bgcolor = "rgba(255, 255, 255, 0.8)")) %>%
+  config(displayModeBar = FALSE)
 ```
 
 ```{r}
+avg_pass <- round(mean(bechdel$pass) * 100)
+
+genre_pass <- bechdel %>%
+  pivot_longer(c(genre1, genre2, genre3), values_to = "genre") %>%
+  filter(!is.na(genre)) %>%
+  group_by(genre) %>%
+  summarize(n = n(),
+            pct_pass = round(mean(pass) * 100)) %>%
+  filter(n >= 100) %>%
+  mutate(diff = pct_pass - avg_pass,
+         side = ifelse(diff > 0, "Above average", "Below average"))
+
+genre_top_bottom <- bind_rows(slice_max(genre_pass, diff, n = 5, with_ties = FALSE),
+                              slice_min(genre_pass, diff, n = 5, with_ties = FALSE))
+
+p2 <- ggplot(genre_top_bottom, aes(x = diff, y = reorder(genre, diff), fill = side)) +
+  geom_col() +
+  geom_vline(xintercept = 0, color = "red", linetype = "dashed") +
+  geom_text(aes(label = paste0(pct_pass, "%"),
+                hjust = ifelse(diff > 0, -0.1, 1.1)), size = 4.5) +
+  scale_fill_manual(values = c("Above average" = "hotpink",
+                               "Below average" = "black")) +
+  scale_x_continuous(limits = c(-45, 20)) +
+  labs(title = "Best and Worst Genres for the Bechdel Test",
+       subtitle = paste0("Top 5 and bottom 5 genres vs. the overall pass rate of ", avg_pass, "%"),
+       x = "Percentage Points from Average", y = NULL, fill = NULL) +
+  theme_minimal() +
+  theme(plot.title = element_text(size = 18),
+        axis.text = element_text(size = 12),
+        axis.title = element_text(size = 13),
+        legend.position = "top")
+
+p2
+```
 
 
+# Actresses in Hollywood
 
+## Row
+
+```{r}
+age_roles <- characters %>%
+  count(gender, age) %>%
+  mutate(gender = ifelse(gender == "F", "Women", "Men"),
+         label = paste0(gender, ", age ", age, "<br>Roles: ", n))
+
+age_peaks <- age_roles %>%
+  group_by(gender) %>%
+  slice_max(n, n = 1)
+
+p4 <- ggplot(age_roles, aes(x = age, y = n, color = gender, text = label, group = gender)) +
+  geom_line() +
+  geom_point(data = age_peaks, size = 3) +
+  geom_text(data = age_peaks, aes(label = paste("Peak:", age)), nudge_y = 400) +
+  scale_color_manual(values = c("Women" = "hotpink", "Men" = "black")) +
+  scale_x_continuous(breaks = seq(0, 100, 10)) +
+  labs(title = "When Do Actors Get the Most Roles?",
+       x = "Actor Age at Movie Release", y = "Number of Roles", color = NULL) +
+  theme_minimal() +
+  theme(plot.title = element_text(size = 18))
+
+ggplotly(p4, tooltip = "text") %>%
+  layout(margin = list(l = 80, b = 70),
+         hoverlabel = list(font = list(size = 14, color = "black"),
+                           bgcolor = "rgba(255, 255, 255, 0.8)")) %>%
+  config(displayModeBar = FALSE)
 ```
 
 ```{r}
+cast_genre <- cast %>%
+  pivot_longer(c(genre1, genre2, genre3), values_to = "genre") %>%
+  filter(genre %in% genre_top_bottom$genre) %>%
+  group_by(genre) %>%
+  summarize(pct_women = round(mean(gender == "F") * 100)) %>%
+  left_join(select(genre_top_bottom, genre, side), by = "genre")
 
+p5 <- ggplot(cast_genre, aes(x = pct_women, y = reorder(genre, pct_women), color = side)) +
+  geom_segment(aes(x = 0, xend = pct_women, yend = reorder(genre, pct_women)), color = "gray60") +
+  geom_point(size = 4) +
+  geom_text(aes(label = paste0(pct_women, "%")), hjust = -0.5, size = 4.5, color = "black") +
+  scale_color_manual(values = c("Above average" = "hotpink",
+                                "Below average" = "black")) +
+  scale_x_continuous(limits = c(0, 50)) +
+  labs(title = "Women's Share of the Cast by Genre",
+       subtitle = "Same top 5 and bottom 5 genres from the Bechdel tab",
+       x = "Percent of Roles Played by Women", y = NULL, color = "Bechdel pass rate") +
+  theme_minimal() +
+  theme(plot.title = element_text(size = 18),
+        axis.text = element_text(size = 12),
+        axis.title = element_text(size = 13),
+        legend.position = "top")
+
+p5
 ```
 
-```{r}
-
-```
