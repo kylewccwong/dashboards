@@ -1,0 +1,76 @@
+---
+title: "Bechdel Test Analysis"
+format:
+  dashboard:
+    theme: cosmo
+    nav-buttons:
+      - icon: house
+        href: https://kylewccwong.github.io
+---
+
+```{r}
+#| include: false
+library(tidyverse)
+library(plotly)
+
+```
+
+
+```{r}
+#| include: false
+bechdel <- read_csv("data/Bechdel_IMDB_Merge0524.csv") %>%
+  mutate(pass = bechdelRating == 3,
+         decade = floor(year / 10) * 10)
+
+actress <- read_tsv("data/character.metadata.tsv")
+
+```
+
+
+
+```{r}
+#| title: "Share of Movies Passing the Bechdel Test by Decade"
+pass_decade <- bechdel %>%
+  filter(decade >= 1920) %>%
+  group_by(decade) %>%
+  summarize(pct_pass = round(mean(pass) * 100, 1),
+            pct_0 = round(mean(bechdelRating == 0) * 100, 1),
+            pct_1 = round(mean(bechdelRating == 1) * 100, 1),
+            pct_2 = round(mean(bechdelRating == 2) * 100, 1)) %>%
+  mutate(pct_fail = round(100 - pct_pass, 1),
+  label = paste0(decade, "s",
+                        "<br>Pass: ", pct_pass, "%",
+                        "<br>Fail: ", pct_fail, "%",
+                        "<br><br><b>Why it failed:</b>",
+                        "<br>Women only talk about men: ", pct_2, "%",
+                        "<br>Women don't talk to each other: ", pct_1, "%",
+                        "<br>Fewer than 2 named women: ", pct_0, "%"))
+
+p1 <- ggplot(pass_decade, aes(x = decade, y = pct_pass, text = label, group = 1)) +
+  geom_line(color = "hotpink") +
+  geom_point(color = "hotpink") +
+  labs(x = "Decade", y = "% of Movies Passing")
+
+ggplotly(p1, tooltip = "text")
+
+```
+
+```{r}
+
+```
+
+
+
+
+```{r}
+
+```
+
+
+
+
+```{r}
+
+```
+
+
