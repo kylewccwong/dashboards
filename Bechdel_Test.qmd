@@ -15,7 +15,6 @@ library(plotly)
 
 ```
 
-
 ```{r}
 #| include: false
 bechdel <- read_csv("data/Bechdel_IMDB_Merge0524.csv") %>%
@@ -26,10 +25,7 @@ actress <- read_tsv("data/character.metadata.tsv")
 
 ```
 
-
-
 ```{r}
-#| title: "Share of Movies Passing the Bechdel Test by Decade"
 pass_decade <- bechdel %>%
   filter(decade >= 1920) %>%
   group_by(decade) %>%
@@ -38,7 +34,7 @@ pass_decade <- bechdel %>%
             pct_1 = round(mean(bechdelRating == 1) * 100, 1),
             pct_2 = round(mean(bechdelRating == 2) * 100, 1)) %>%
   mutate(pct_fail = round(100 - pct_pass, 1),
-  label = paste0(decade, "s",
+         label = paste0(decade, "s",
                         "<br>Pass: ", pct_pass, "%",
                         "<br>Fail: ", pct_fail, "%",
                         "<br><br><b>Why it failed:</b>",
@@ -49,9 +45,21 @@ pass_decade <- bechdel %>%
 p1 <- ggplot(pass_decade, aes(x = decade, y = pct_pass, text = label, group = 1)) +
   geom_line(color = "hotpink") +
   geom_point(color = "hotpink") +
-  labs(x = "Decade", y = "% of Movies Passing")
+  scale_x_continuous(breaks = seq(1920, 2020, 10)) +
+  labs(title = "Bechdel Pass Rates over the Last 100 Years",
+       x = "Decade", y = "Percent of Passing Movies") +
+  theme_minimal() +
+  theme(plot.title = element_text(size = 18))
 
-ggplotly(p1, tooltip = "text")
+ggplotly(p1, tooltip = "text") %>%
+  layout(margin = list(l = 80, b = 70),
+         hoverlabel = list(font = list(size = 11, color = "black"),
+                           bgcolor = "rgba(255, 255, 255, 0.8)"))
+```
+
+```{r}
+
+
 
 ```
 
@@ -59,18 +67,6 @@ ggplotly(p1, tooltip = "text")
 
 ```
 
-
-
-
 ```{r}
 
 ```
-
-
-
-
-```{r}
-
-```
-
-
