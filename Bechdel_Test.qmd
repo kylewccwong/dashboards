@@ -21,7 +21,7 @@ bechdel <- read_csv("data/Bechdel_IMDB_Merge0524.csv") %>%
          decade = floor(year / 10) * 10)
 
 characters <- read_tsv("data/character.metadata.tsv", col_names = FALSE) %>%
-  select(gender = X6, age = X10) %>%
+  select(gender = X6, age = X10, actor = X9) %>%
   filter(!is.na(gender), age >= 0, age <= 100)
 
 movies <- read_tsv("data/movie.metadata.tsv", col_names = FALSE,
@@ -116,10 +116,17 @@ p2
 ## Row
 
 ```{r}
+#| message: false
 age_roles <- characters %>%
-  count(gender, age) %>%
+  mutate(age_group = floor(age / 5) * 5) %>%
+  group_by(gender, age_group) %>%
+  mutate(group_avg = round(n() / n_distinct(actor), 2)) %>%
+  group_by(gender, age, age_group, group_avg) %>%
+  summarize(n = n()) %>%
   mutate(gender = ifelse(gender == "F", "Women", "Men"),
-         label = paste0(gender, ", age ", age, "<br>Roles: ", n))
+                 label = paste0(gender, ", age ", age,
+                        "<br>Avg roles per actor (ages ", age_group, "–", 
+age_group + 4, "): ", group_avg))
 
 age_peaks <- age_roles %>%
   group_by(gender) %>%
