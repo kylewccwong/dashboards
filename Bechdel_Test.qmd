@@ -39,6 +39,38 @@ cast <- read_tsv("data/character.metadata.tsv", col_names = FALSE,
 
 # The Bechdel Test
 
+# Overview
+
+## Row {height=55%}
+
+::: {.card}
+![](data/bechdel_dash.avif)
+:::
+
+::: {.card title="What Is the Bechdel Test?"}
+A movie passes the Bechdel test if it has at least two named women who talk to each other about something other than a man.
+
+**What I found**
+
+- Pass rates rose from 21% in the 1920s to 71% in the 2020s.
+- Romance and Horror pass most often (67%), while Westerns pass least (20%).
+- Women hold only about 1 in 3 roles, and their roles per actress peak at ages 20–24, while men's peak at 40–44.
+:::
+
+## Row {height=45%}
+
+::: {.card}
+![](data/zendaya_bechdel_better.webp)
+:::
+
+::: {.card}
+![](data/hunger_Games_bechdel.jpg)
+:::
+
+::: {.card}
+![](data/marilyn_bechdel.jpeg)
+:::
+
 ## Row
 
 ```{r}

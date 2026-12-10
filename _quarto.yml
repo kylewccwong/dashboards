@@ -3,12 +3,7 @@ project:
   output-dir: docs
 
 website:
-  title: "dashboards"
-  navbar:
-    left:
-      - href: index.qmd
-        text: Home
-      - about.qmd
+  title: "Kyle Wong"
 
 format:
   html:
@@ -19,4 +14,3 @@ format:
     toc: true
 
 editor: visual
-
