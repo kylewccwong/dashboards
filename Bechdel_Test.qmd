@@ -47,7 +47,7 @@ cast <- read_tsv("data/character.metadata.tsv", col_names = FALSE,
 :::
 
 ::: {.card title="What Is the Bechdel Test?"}
-The Bechdel Test is a novelty test used to determine the depth of a woman's role in works of fiction (Movies, TV, Books). Coined in 1985 by cartoonist Alison Bechdel, it was used to show how common a woman's role in fiction was tied to a male character. There are 3 criteria a film needs to meet in order to pass the Bechdel Test. A movie needs to have 2 female characters, the female characters need to have a conversation, and the conversation can't be about a man. Only about 40% movies today fulfill these 3 criteria. Movies, TV, and other forms of media often reflect society. The Bechdel Test isn't an official benchmark to determine the level of female independence in a movie, but it introduces a conversation of how woman's worth is too often measured by her proximity to men. 
+The Bechdel Test is a novelty test used to determine the depth of a woman's role in works of fiction (Movies, TV, Books). Coined in 1985 by cartoonist Alison Bechdel, it was used to show how common a woman's role in fiction was tied to a male character. There are 3 criteria a film needs to meet in order to pass the Bechdel Test. A movie needs to have 2 female characters, the female characters need to have a conversation, and the conversation can't be about a man. Only 70% movies today fulfill these 3 criteria. Movies, TV, and other forms of media often reflect society. The Bechdel Test isn't an official benchmark to determine the level of female independence in a movie, but it introduces a conversation of how a woman's worth is too often measured by her proximity to men. 
 
 
 :::
